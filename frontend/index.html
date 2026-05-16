@@ -1,0 +1,1006 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillBridge · AI Resume & Skill Gap Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:         #f8faff;
+            --bg2:        #f1f5ff;
+            --surface:    #ffffff;
+            --surface2:   #f4f7ff;
+            --surface3:   #eef2ff;
+
+            --ink:        #0f172a;
+            --ink2:       #334155;
+            --ink3:       #64748b;
+
+            --blue:       #2563eb;
+            --blue-d:     #1d4ed8;
+            --blue-glow:  rgba(37,99,235,0.12);
+            --blue-soft:  rgba(37,99,235,0.08);
+
+            --violet:     #7c3aed;
+            --violet-glow:rgba(124,58,237,0.12);
+
+            --teal:       #0d9488;
+            --teal-glow:  rgba(13,148,136,0.12);
+            --teal-soft:  rgba(13,148,136,0.08);
+
+            --amber:      #d97706;
+            --amber-glow: rgba(217,119,6,0.12);
+            --amber-soft: rgba(217,119,6,0.08);
+
+            --rose:       #e11d48;
+            --rose-soft:  rgba(225,29,72,0.08);
+
+            --green:      #059669;
+            --green-soft: rgba(5,150,105,0.08);
+
+            --border:     rgba(15,23,42,0.09);
+            --border2:    rgba(15,23,42,0.05);
+
+            --shadow:     0 2px 12px rgba(15,23,42,0.07);
+            --shadow-lg:  0 8px 32px rgba(15,23,42,0.1);
+
+            --radius:    16px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(37,99,235,0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37,99,235,0.035) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none; z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse 60% 40% at 15% 10%,  rgba(37,99,235,0.06)  0%, transparent 60%),
+                radial-gradient(ellipse 40% 30% at 85% 5%,   rgba(124,58,237,0.05) 0%, transparent 55%),
+                radial-gradient(ellipse 50% 35% at 50% 100%, rgba(13,148,136,0.05) 0%, transparent 55%);
+            pointer-events: none; z-index: 0;
+        }
+
+        .page {
+            position: relative; z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px 100px;
+        }
+
+        /* ── TOP NAV ── */
+        .topnav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 22px 0 0;
+            margin-bottom: 64px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 10px; }
+
+        .brand-mark {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--blue), var(--violet));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+            box-shadow: 0 2px 12px rgba(37,99,235,0.25);
+        }
+
+        .brand-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.15rem; font-weight: 800;
+            letter-spacing: -0.02em; color: var(--ink);
+        }
+        .brand-name span {
+            background: linear-gradient(90deg, var(--blue), var(--violet));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-badge {
+            display: flex; align-items: center; gap: 6px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 100px; padding: 6px 14px;
+            font-size: 0.72rem; font-weight: 600;
+            letter-spacing: 0.06em; color: var(--ink3);
+            box-shadow: var(--shadow);
+        }
+
+        .badge-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 6px rgba(5,150,105,0.5);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+        /* ── HERO ── */
+        .hero {
+            text-align: center;
+            padding: 16px 0 72px;
+        }
+
+        .hero-problem-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 100px; padding: 7px 18px;
+            font-size: 0.72rem; font-weight: 600;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--ink3); margin-bottom: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .tag-num {
+            background: linear-gradient(135deg, var(--blue), var(--violet));
+            color: white; border-radius: 100px;
+            padding: 2px 9px; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem; font-weight: 600;
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.4rem, 5.5vw, 4rem);
+            font-weight: 800; line-height: 1.08;
+            letter-spacing: -0.04em;
+            color: var(--ink);
+            margin-bottom: 20px;
+        }
+
+        .grad-blue {
+            background: linear-gradient(100deg, var(--blue) 0%, var(--violet) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .grad-teal {
+            background: linear-gradient(100deg, var(--teal) 0%, var(--blue) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            font-size: 1.05rem; line-height: 1.7;
+            color: var(--ink2); max-width: 560px; margin: 0 auto 40px;
+            font-weight: 400;
+        }
+
+        .hero-stats {
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .h-stat {
+            padding: 0 28px;
+            border-right: 1px solid var(--border);
+            text-align: center;
+        }
+        .h-stat:last-child { border-right: none; }
+
+        .h-stat-val {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem; font-weight: 800;
+            background: linear-gradient(120deg, var(--blue), var(--teal));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .h-stat-label {
+            font-size: 0.73rem; color: var(--ink3);
+            letter-spacing: 0.05em; text-transform: uppercase;
+            margin-top: 3px; font-weight: 500;
+        }
+
+        /* ── DIVIDER ── */
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.65rem; font-weight: 700;
+            letter-spacing: 0.16em; text-transform: uppercase;
+            color: var(--ink3); margin-bottom: 16px;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px;
+            box-shadow: var(--shadow);
+            transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+            position: relative; overflow: hidden;
+        }
+        .card:hover {
+            border-color: rgba(37,99,235,0.2);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .card-accent-bar {
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        .bar-blue  { background: linear-gradient(90deg, var(--blue), var(--violet)); }
+        .bar-teal  { background: linear-gradient(90deg, var(--teal), var(--blue)); }
+        .bar-amber { background: linear-gradient(90deg, var(--amber), #ef4444); }
+
+        .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+
+        .card-icon {
+            width: 42px; height: 42px; border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; flex-shrink: 0;
+        }
+        .icon-blue  { background: rgba(37,99,235,0.1);  border: 1px solid rgba(37,99,235,0.2); }
+        .icon-teal  { background: rgba(13,148,136,0.1); border: 1px solid rgba(13,148,136,0.2); }
+        .icon-amber { background: rgba(217,119,6,0.1);  border: 1px solid rgba(217,119,6,0.2); }
+
+        .card-header-text h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem; font-weight: 700; color: var(--ink);
+            letter-spacing: -0.01em;
+        }
+        .card-header-text p { font-size: 0.76rem; color: var(--ink3); margin-top: 2px; }
+
+        /* ── GRID ── */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .mb16   { margin-bottom: 16px; }
+
+        /* ── FILE ZONE ── */
+        .file-zone {
+            position: relative;
+            background: var(--surface2);
+            border: 1.5px dashed rgba(37,99,235,0.25);
+            border-radius: var(--radius-sm);
+            padding: 15px;
+            display: flex; align-items: center; gap: 12px;
+            cursor: pointer; transition: all 0.2s; margin-bottom: 12px;
+        }
+        .file-zone:hover { border-color: var(--blue); background: rgba(37,99,235,0.05); }
+        .file-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+
+        .fz-icon {
+            width: 34px; height: 34px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-size: 0.95rem; flex-shrink: 0;
+            box-shadow: var(--shadow);
+        }
+        .fz-text strong { display: block; font-size: 0.82rem; color: var(--ink); font-weight: 600; }
+        .fz-text span   { font-size: 0.72rem; color: var(--ink3); }
+
+        .filename-tag {
+            display: none; align-items: center; gap: 6px;
+            background: rgba(5,150,105,0.08); border: 1px solid rgba(5,150,105,0.25);
+            border-radius: 100px; padding: 4px 12px;
+            font-size: 0.72rem; font-weight: 600; color: var(--green);
+            font-family: 'JetBrains Mono', monospace; margin-bottom: 10px;
+        }
+
+        /* ── SELECT ── */
+        select {
+            width: 100%; background: var(--surface2); color: var(--ink);
+            border: 1px solid var(--border); border-radius: var(--radius-xs);
+            padding: 11px 36px 11px 14px;
+            font-family: 'DM Sans', sans-serif; font-size: 0.86rem; font-weight: 500;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 12px center;
+            cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s;
+            margin-bottom: 12px;
+        }
+        select option { background: #ffffff; color: var(--ink); }
+        select:hover  { border-color: rgba(37,99,235,0.35); }
+        select:focus  { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 11px 18px; border-radius: var(--radius-xs);
+            font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 600;
+            cursor: pointer; border: none; transition: all 0.2s;
+            width: 100%; letter-spacing: -0.01em;
+        }
+        .btn-blue {
+            background: linear-gradient(135deg, var(--blue-d), var(--blue)); color: white;
+            box-shadow: 0 2px 10px rgba(37,99,235,0.3);
+        }
+        .btn-blue:hover { background: linear-gradient(135deg, #1e40af, var(--blue-d)); box-shadow: 0 4px 16px rgba(37,99,235,0.4); transform: translateY(-1px); }
+
+        .btn-teal {
+            background: linear-gradient(135deg, #0f766e, var(--teal)); color: white;
+            box-shadow: 0 2px 10px rgba(13,148,136,0.3);
+        }
+        .btn-teal:hover { background: linear-gradient(135deg, #0d5e59, #0f766e); box-shadow: 0 4px 16px rgba(13,148,136,0.4); transform: translateY(-1px); }
+
+        .btn-amber {
+            background: linear-gradient(135deg, #b45309, var(--amber)); color: white;
+            box-shadow: 0 2px 10px rgba(217,119,6,0.3);
+        }
+        .btn-amber:hover { background: linear-gradient(135deg, #92400e, #b45309); transform: translateY(-1px); }
+
+        .btn-ghost {
+            background: var(--surface2); color: var(--ink2);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover { background: rgba(37,99,235,0.07); color: var(--blue); border-color: rgba(37,99,235,0.25); }
+
+        .btn-ghost-rose {
+            background: rgba(225,29,72,0.06); color: var(--rose);
+            border: 1px solid rgba(225,29,72,0.2);
+        }
+        .btn-ghost-rose:hover { background: rgba(225,29,72,0.1); border-color: rgba(225,29,72,0.35); }
+
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+
+        /* ── ACK ── */
+        .ack { display: none; align-items: center; gap: 7px; font-size: 0.76rem; font-weight: 600; padding: 8px 12px; border-radius: var(--radius-xs); margin-top: 10px; }
+        .ack.ok  { display: flex; background: rgba(5,150,105,0.08); border: 1px solid rgba(5,150,105,0.25); color: #065f46; }
+        .ack.err { display: flex; background: rgba(225,29,72,0.08); border: 1px solid rgba(225,29,72,0.25); color: #9f1239; }
+
+        /* ── RESULTS PANEL ── */
+        .results-panel {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); overflow: hidden;
+            box-shadow: var(--shadow-lg); margin-bottom: 16px;
+        }
+
+        .results-topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 24px; background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+        }
+        .rtl { display: flex; align-items: center; gap: 10px; }
+
+        .live-badge {
+            display: flex; align-items: center; gap: 5px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 100px; padding: 3px 10px;
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em;
+            text-transform: uppercase; color: var(--ink3);
+            box-shadow: var(--shadow);
+        }
+        .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink3); }
+        .live-dot.on { background: var(--green); box-shadow: 0 0 6px rgba(5,150,105,0.5); animation: pulse 1.5s infinite; }
+
+        .results-topbar h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.92rem; font-weight: 700; color: var(--ink);
+        }
+        .result-ts { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--ink3); }
+
+        /* ── GAUGE ── */
+        .gauge-band {
+            display: none;
+            background: linear-gradient(135deg, rgba(37,99,235,0.04) 0%, rgba(13,148,136,0.04) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 28px 32px;
+        }
+        .gauge-row { display: flex; align-items: center; gap: 36px; }
+        .gauge-svg-box { position: relative; flex-shrink: 0; }
+        .gauge-svg-box svg { display: block; }
+        .g-track { fill: none; stroke: rgba(15,23,42,0.08); stroke-width: 14; }
+        .g-fill  {
+            fill: none; stroke-width: 14;
+            stroke-dasharray: 282.7; stroke-dashoffset: 282.7;
+            transition: stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1), stroke 0.4s;
+            stroke-linecap: round;
+        }
+        .g-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .g-val    { font-family: 'Syne', sans-serif; font-size: 2.1rem; font-weight: 800; line-height: 1; }
+        .g-label  { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); margin-top: 4px; }
+
+        .gauge-pills { display: flex; flex-direction: column; gap: 12px; }
+        .pill {
+            display: flex; align-items: center; gap: 12px;
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 12px; padding: 11px 16px;
+        }
+        .pill-icon { font-size: 1.1rem; }
+        .pill-key  { font-size: 0.68rem; color: var(--ink3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 2px; font-weight: 600; }
+        .pill-val  { font-family: 'Syne', sans-serif; font-size: 0.92rem; font-weight: 700; color: var(--ink); }
+
+        /* ── AI BODY ── */
+        .ai-body { padding: 28px; }
+
+        .ai-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 160px; text-align: center; }
+        .ai-empty-art {
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(13,148,136,0.08));
+            border: 1px solid rgba(37,99,235,0.15);
+            border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem;
+        }
+        .ai-empty h4 { font-family: 'Syne', sans-serif; font-size: 1rem; color: var(--ink2); }
+        .ai-empty p  { font-size: 0.84rem; color: var(--ink3); max-width: 280px; line-height: 1.5; }
+
+        .ai-loading { display: flex; align-items: center; gap: 12px; color: var(--blue); font-weight: 600; font-size: 0.9rem; }
+        .spin { width: 20px; height: 20px; border: 2.5px solid rgba(37,99,235,0.2); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.75s linear infinite; flex-shrink: 0; }
+        @keyframes spin { to { transform: rotate(360deg) } }
+
+        /* ── REPORT ── */
+        .report { animation: rise 0.4s ease-out; }
+        @keyframes rise { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+        .r-intro {
+            font-size: 0.93rem; line-height: 1.72; color: var(--ink2);
+            background: rgba(37,99,235,0.06);
+            border-left: 3px solid var(--blue);
+            border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+            padding: 12px 16px; margin-bottom: 20px;
+        }
+
+        .r-section-head {
+            display: flex; align-items: center; gap: 8px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--ink3);
+            margin: 22px 0 10px;
+        }
+        .r-section-head::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+        .r-step {
+            display: flex; align-items: flex-start; gap: 14px;
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); padding: 15px 17px;
+            margin-bottom: 9px;
+            animation: rise 0.35s ease-out both;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .r-step:hover {
+            border-color: rgba(37,99,235,0.2);
+            box-shadow: 0 2px 12px rgba(37,99,235,0.08);
+        }
+
+        .r-step-num {
+            flex-shrink: 0; width: 27px; height: 27px;
+            border-radius: 7px; background: var(--blue); color: white;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; margin-top: 1px;
+        }
+        .r-step-num.green  { background: var(--green); }
+        .r-step-num.amber  { background: var(--amber); }
+        .r-step-num.rose   { background: var(--rose);  }
+        .r-step-num.violet { background: var(--violet); }
+
+        .r-step-body { flex: 1; font-size: 0.9rem; line-height: 1.65; color: var(--ink2); }
+        .r-step-body strong { color: var(--ink); }
+        .hl { color: var(--blue); font-weight: 600; }
+
+        .r-verdict {
+            background: linear-gradient(135deg, rgba(13,148,136,0.06), rgba(37,99,235,0.06));
+            border: 1px solid rgba(13,148,136,0.2);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px; margin-top: 16px;
+        }
+        .r-verdict-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--teal); margin-bottom: 8px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .r-verdict-text { font-size: 0.9rem; line-height: 1.7; color: var(--ink2); }
+
+        .nptel-btn {
+            display: inline-flex; align-items: center; gap: 7px; margin-top: 10px;
+            background: linear-gradient(135deg, #b45309, var(--amber));
+            color: white; padding: 8px 16px; border-radius: var(--radius-xs);
+            text-decoration: none; font-weight: 700; font-size: 0.78rem;
+            box-shadow: 0 3px 10px rgba(217,119,6,0.25); transition: all 0.2s;
+        }
+        .nptel-btn:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(217,119,6,0.35); }
+
+        /* ── WARNING ── */
+        .warn {
+            display: flex; align-items: center; gap: 10px;
+            background: rgba(217,119,6,0.08); border: 1px solid rgba(217,119,6,0.25);
+            color: #92400e; padding: 13px 16px;
+            border-radius: var(--radius-xs); font-weight: 600; font-size: 0.87rem;
+        }
+
+        /* ── JOBS / NETWORKING ── */
+        .extra-zone { padding: 0 24px 24px; }
+
+        .job-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 12px; padding: 13px 16px; margin-bottom: 9px;
+            transition: all 0.2s; animation: rise 0.3s ease-out both;
+        }
+        .job-row:hover { background: rgba(37,99,235,0.06); border-color: rgba(37,99,235,0.2); transform: translateX(3px); }
+        .job-title { font-size: 0.87rem; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+        .job-co    { font-size: 0.74rem; color: var(--ink3); }
+        .apply-link {
+            background: var(--blue); color: white;
+            padding: 7px 16px; border-radius: var(--radius-xs);
+            text-decoration: none; font-size: 0.76rem; font-weight: 700; flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.25); transition: all 0.2s;
+        }
+        .apply-link:hover { background: var(--blue-d); transform: translateY(-1px); }
+
+        .network-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            background: rgba(225,29,72,0.06); border: 1px solid rgba(225,29,72,0.2);
+            border-radius: 12px; padding: 14px 18px; animation: rise 0.3s ease-out;
+        }
+        .network-row span { font-size: 0.87rem; color: var(--ink); }
+        .network-row strong { color: var(--rose); }
+        .net-link {
+            background: var(--rose); color: white;
+            padding: 7px 16px; border-radius: var(--radius-xs);
+            text-decoration: none; font-size: 0.76rem; font-weight: 700;
+            box-shadow: 0 2px 8px rgba(225,29,72,0.2); transition: all 0.2s;
+        }
+        .net-link:hover { background: #be123c; }
+
+        /* ── ACTIONS ── */
+        .actions-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow);
+        }
+        .actions-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* ── FOOTER ── */
+        .footer {
+            text-align: center; margin-top: 48px;
+            padding-top: 28px; border-top: 1px solid var(--border);
+        }
+        .footer-brand {
+            font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
+            color: var(--ink3); margin-bottom: 6px;
+        }
+        .footer-brand span {
+            background: linear-gradient(90deg, var(--blue), var(--violet));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .footer-note { font-size: 0.74rem; color: var(--ink3); line-height: 1.6; }
+
+        @media (max-width: 660px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .actions-inner { grid-template-columns: 1fr; }
+            .hero-stats { flex-direction: column; gap: 16px; }
+            .h-stat { border-right: none; border-bottom: 1px solid var(--border); padding: 12px 0; width: 100%; }
+            .h-stat:last-child { border-bottom: none; }
+            .gauge-row { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- TOP NAV -->
+    <nav class="topnav">
+        <div class="brand">
+            <div class="brand-mark">🎓</div>
+            <div class="brand-name"><span>Resume</span>Analyzer</div>
+        </div>
+        <div class="nav-badge">
+            <span class="badge-dot"></span>
+            AI Engine Active
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-problem-tag">
+            AI Resume &amp; Skill Gap Analyzer
+        </div>
+        <h1>
+            Bridge the Gap Between<br>
+            <span class="grad-blue">Student Skills</span> &amp;<br>
+            <span class="grad-teal">Industry Demands</span>
+        </h1>
+        <p class="hero-sub">
+            Upload your resume to instantly identify skill gaps, receive personalized improvement suggestions,
+            and discover NPTEL courses &amp; jobs aligned to your target role.
+        </p>
+        <div class="hero-stats">
+            <div class="h-stat">
+                <div class="h-stat-val">AI</div>
+                <div class="h-stat-label">Resume Parsing</div>
+            </div>
+            <div class="h-stat">
+                <div class="h-stat-val">⚡</div>
+                <div class="h-stat-label">Skill Extraction</div>
+            </div>
+            <div class="h-stat">
+                <div class="h-stat-val">📊</div>
+                <div class="h-stat-label">Gap Analysis</div>
+            </div>
+            <div class="h-stat">
+                <div class="h-stat-val">🎯</div>
+                <div class="h-stat-label">Job &amp; Course Recs</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CORE TOOLS -->
+    <div class="divider">Core Tools</div>
+    <div class="grid-2 mb16">
+
+        <div class="card">
+            <div class="card-accent-bar bar-blue"></div>
+            <div class="card-header">
+                <div class="card-icon icon-blue">📁</div>
+                <div class="card-header-text">
+                    <h3>Resume Upload</h3>
+                    <p>Upload your CV for AI-powered parsing &amp; skill extraction</p>
+                </div>
+            </div>
+            <div class="file-zone">
+                <input type="file" id="resumeFile" accept=".pdf" onchange="showFile('resumeFile','resumeTag')">
+                <div class="fz-icon">📄</div>
+                <div class="fz-text">
+                    <strong>Choose Resume PDF</strong>
+                    <span>Click or drag &amp; drop · PDF only</span>
+                </div>
+            </div>
+            <div class="filename-tag" id="resumeTag"></div>
+            <button class="btn btn-blue" onclick="handleUpload('resume')">⬆️&nbsp; Parse My Resume</button>
+            <div class="ack" id="resumeAck"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-accent-bar bar-teal"></div>
+            <div class="card-header">
+                <div class="card-icon icon-teal">🤖</div>
+                <div class="card-header-text">
+                    <h3>AI Analysis Engine</h3>
+                    <p>ATS score, skill gaps, roadmap &amp; improvement suggestions</p>
+                </div>
+            </div>
+            <div class="btn-grid">
+                <button class="btn btn-ghost" onclick="runAI('ATS Score')">📊 ATS Score</button>
+                <button class="btn btn-ghost" onclick="runAI('Roadmap')">🗺️ Roadmap</button>
+            </div>
+            <select id="roleSelector">
+                <option value="Data Scientist">Data Scientist</option>
+                <option value="Machine Learning Engineer">ML Engineer</option>
+                <option value="Data Analyst">Data Analyst</option>
+                <option value="Artificial Intelligence Engineer">AI Engineer</option>
+                <option value="Human Resource Assistant">HR Assistant</option>
+                <option value="Business Intelligence Analyst">BI Analyst</option>
+                <option value="Project Manager">Project Manager</option>
+                <option value="Frontend Developer">Frontend Developer</option>
+            </select>
+            <button class="btn btn-teal" onclick="runAI('Skill Gap')">🎯&nbsp; Identify Skill Gaps &amp; Get Courses</button>
+        </div>
+    </div>
+
+    <!-- JD MATCHER -->
+    <div class="divider">Job Description Matcher</div>
+    <div class="card mb16">
+        <div class="card-accent-bar bar-amber"></div>
+        <div class="card-header">
+            <div class="card-icon icon-amber">📋</div>
+            <div class="card-header-text">
+                <h3>Job Description Match Score</h3>
+                <p>Compare your resume against a specific JD to get an alignment score</p>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;">
+            <div>
+                <div class="file-zone">
+                    <input type="file" id="jdFile" accept=".pdf" onchange="showFile('jdFile','jdTag')">
+                    <div class="fz-icon">📑</div>
+                    <div class="fz-text">
+                        <strong>Upload Job Description PDF</strong>
+                        <span>PDF only · max 10 MB</span>
+                    </div>
+                </div>
+                <div class="filename-tag" id="jdTag"></div>
+                <div class="ack" id="jdAck"></div>
+            </div>
+            <div style="padding-top:2px;">
+                <button class="btn btn-amber" style="min-width:148px;" onclick="handleUpload('jd')">⚡ Analyze Match</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="divider">Analysis Results</div>
+    <div class="results-panel mb16">
+        <div class="results-topbar">
+            <div class="rtl">
+                <div class="live-badge"><span class="live-dot" id="liveDot"></span>Live</div>
+                <h3>AI Output</h3>
+            </div>
+            <span class="result-ts" id="resultTs">Awaiting analysis…</span>
+        </div>
+
+        <div class="gauge-band" id="gaugeArea">
+            <div class="gauge-row">
+                <div class="gauge-svg-box">
+                    <svg viewBox="0 0 200 110" width="180" height="100">
+                        <path class="g-track" d="M20,95 A80,80 0 0,1 180,95"/>
+                        <path id="gPath" class="g-fill" d="M20,95 A80,80 0 0,1 180,95" stroke="var(--blue)"/>
+                    </svg>
+                    <div class="g-center">
+                        <div class="g-val" id="gVal" style="color:var(--blue);">0%</div>
+                        <div class="g-label" id="gLabel">Score</div>
+                    </div>
+                </div>
+                <div class="gauge-pills">
+                    <div class="pill">
+                        <span class="pill-icon">🏅</span>
+                        <div><div class="pill-key">Status</div><div class="pill-val" id="pStatus">—</div></div>
+                    </div>
+                    <div class="pill">
+                        <span class="pill-icon">📌</span>
+                        <div><div class="pill-key">Verdict</div><div class="pill-val" id="pVerdict">—</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-body">
+            <div id="aiOutput">
+                <div class="ai-empty">
+                    <div class="ai-empty-art">🧠</div>
+                    <h4>Ready to Analyze</h4>
+                    <p>Upload your resume and choose an analysis type to identify skill gaps and get recommendations.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="extra-zone" id="linkContainer" style="display:none;"></div>
+    </div>
+
+    <!-- DISCOVER -->
+    <div class="divider">Discover Opportunities</div>
+    <div class="actions-card">
+        <div class="actions-inner">
+            <button class="btn btn-ghost" onclick="getJobSuggestions()">🔍&nbsp; Find Matching Jobs</button>
+            <button class="btn btn-ghost-rose" onclick="getPeopleSuggestions()">🤝&nbsp; Network with Industry Experts</button>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-brand"><span>Resume Analyzer</span> · AI Resume &amp; Skill Gap Analyzer</div>
+        <div class="footer-note">
+            Bridging the gap between student skills and industry demands<br>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+    const API_BASE = "http://127.0.0.1:3000/api";
+    let isResumeUploaded = false;
+
+    function showFile(inputId, tagId) {
+        const f = document.getElementById(inputId).files[0];
+        const tag = document.getElementById(tagId);
+        if (!f) return;
+        tag.style.display = 'flex';
+        tag.innerHTML = '✓ &nbsp;' + f.name;
+    }
+
+    function setLive(on) {
+        document.getElementById('liveDot').className = 'live-dot' + (on ? ' on' : '');
+    }
+
+    function formatAI(raw) {
+        raw = raw.replace(/\r\n/g, '\n').trim();
+        raw = raw.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        raw = raw.replace(/(https?:\/\/swayam\.gov\.in[^\s\n]+)/g,
+            url => `\nNPTEL_URL:${url}`);
+
+        const lines = raw.split('\n');
+        let html = '<div class="report">';
+
+        let verdictLines = [];
+        let inVerdict = false;
+        let stepDelay = 0;
+
+        const stepColors = ['', 'green', 'amber', 'rose', 'violet'];
+        let stepCount = 0;
+
+        const verdictRe  = /^(final\s+)?verdict\s*:/i;
+        const numberedRe = /^\s*(\d+)[.:]\s+(.+)/;
+        const urlBtnRe   = /^NPTEL_URL:(.+)/;
+
+        function flushVerdict() {
+            if (!inVerdict) return;
+            const body = verdictLines.join(' ').trim();
+            if (body) {
+                html += `<div class="r-verdict">
+                    <div class="r-verdict-label">🏁 Final Verdict</div>
+                    <div class="r-verdict-text">${body}</div>
+                </div>`;
+            }
+            verdictLines = []; inVerdict = false;
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+
+            const urlMatch = line.match(urlBtnRe);
+            if (urlMatch) {
+                flushVerdict();
+                html += `<a href="${urlMatch[1]}" target="_blank" class="nptel-btn">📚 Enroll in NPTEL Course →</a>`;
+                continue;
+            }
+
+            if (verdictRe.test(line)) {
+                flushVerdict();
+                inVerdict = true;
+                const rest = line.replace(/^(final\s+)?verdict\s*:\s*/i, '').trim();
+                if (rest) verdictLines.push(rest);
+                continue;
+            }
+
+            if (inVerdict) {
+                if (numberedRe.test(line)) { flushVerdict(); }
+                else { verdictLines.push(line); continue; }
+            }
+
+            const numMatch = line.match(numberedRe);
+            if (numMatch) {
+                const num  = numMatch[1];
+                const text = numMatch[2];
+                const color = stepColors[stepCount % stepColors.length];
+                const colorClass = color ? ` ${color}` : '';
+                stepCount++;
+                html += `<div class="r-step" style="animation-delay:${stepDelay}s">
+                    <div class="r-step-num${colorClass}">${num}</div>
+                    <div class="r-step-body">${text}</div>
+                </div>`;
+                stepDelay = Math.min(stepDelay + 0.06, 0.4);
+                continue;
+            }
+
+            const isSectionHead = /^[A-Za-z][A-Za-z\s]+:$/.test(line) && line.length < 50;
+            if (isSectionHead && !verdictRe.test(line)) {
+                html += `<div class="r-section-head">${line.replace(/:$/, '')}</div>`;
+                stepCount = 0; stepDelay = 0;
+                continue;
+            }
+
+            html += `<p class="r-intro">${line}</p>`;
+        }
+
+        flushVerdict();
+        html += '</div>';
+        return html;
+    }
+
+    async function handleUpload(type) {
+        const fileEl = document.getElementById(type === 'resume' ? 'resumeFile' : 'jdFile');
+        const ackEl  = document.getElementById(type === 'resume' ? 'resumeAck'  : 'jdAck');
+        if (!fileEl.files[0]) { alert('Please select a PDF file first!'); return; }
+        ackEl.className = 'ack'; ackEl.style.display = 'flex';
+        ackEl.innerHTML = '⏳&nbsp; Parsing ' + type.toUpperCase() + '…';
+        const fd = new FormData();
+        fd.append('file', fileEl.files[0]); fd.append('doc_type', type);
+        try {
+            await fetch(`${API_BASE}/upload`, { method: 'POST', body: fd });
+            ackEl.className = 'ack ok';
+            ackEl.innerHTML = '✅&nbsp; ' + type.toUpperCase() + ' parsed successfully!';
+            if (type === 'resume') isResumeUploaded = true;
+            if (type === 'jd')     runAI('JD Match');
+        } catch {
+            ackEl.className = 'ack err';
+            ackEl.innerHTML = '❌&nbsp; Upload failed. Check your connection.';
+        }
+    }
+
+    async function runAI(task) {
+        if (!isResumeUploaded) {
+            document.getElementById('aiOutput').innerHTML =
+                `<div class="warn">⚠️&nbsp; Please parse your resume first to enable AI analysis.</div>`;
+            return;
+        }
+        const role = document.getElementById('roleSelector').value;
+        const out  = document.getElementById('aiOutput');
+        const ga   = document.getElementById('gaugeArea');
+        const lc   = document.getElementById('linkContainer');
+        setLive(true);
+        out.innerHTML = `<div class="ai-loading"><div class="spin"></div>Analyzing your profile for ${task}…</div>`;
+        ga.style.display = 'none'; lc.style.display = 'none';
+        document.getElementById('resultTs').textContent = task + ' · ' + new Date().toLocaleTimeString();
+        try {
+            const res  = await fetch(`${API_BASE}/analyze`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: task, target_role: role })
+            });
+            const data = await res.json();
+            if (task === 'ATS Score' || task === 'JD Match') {
+                const m = data.result.match(/(\d+)(?=\s*%)/) || data.result.match(/\d+/);
+                const s = m ? Math.min(parseInt(m[0]), 100) : 0;
+                document.getElementById('gLabel').textContent = task.toUpperCase() + ' INDEX';
+                updateGauge(s); ga.style.display = 'block';
+            }
+            out.innerHTML = formatAI(data.result);
+            setLive(false);
+        } catch {
+            out.innerHTML = `<div class="warn">❌&nbsp; AI Service Offline. Please check the backend connection.</div>`;
+            setLive(false);
+        }
+    }
+
+    function updateGauge(score) {
+        const path = document.getElementById('gPath'), val = document.getElementById('gVal');
+        const st   = document.getElementById('pStatus'), vd = document.getElementById('pVerdict');
+        path.style.strokeDashoffset = 282.7 - (score / 100) * 282.7;
+        val.textContent = `${score}%`;
+        let color, s, v;
+        if      (score >= 80) { color='#0d9488'; s='Excellent ✨'; v='Strong alignment'; }
+        else if (score >= 65) { color='#2563eb'; s='Good 👍';      v='Solid alignment'; }
+        else if (score >= 45) { color='#d97706'; s='Fair ⚡';      v='Needs improvement'; }
+        else                  { color='#e11d48'; s='Low ⚠️';       v='Significant gaps'; }
+        path.style.stroke = color; val.style.color = color;
+        st.textContent = s; vd.textContent = v; vd.style.color = color;
+    }
+
+    async function getJobSuggestions() {
+        if (!isResumeUploaded) {
+            document.getElementById('aiOutput').innerHTML =
+                `<div class="warn">⚠️&nbsp; Parse your resume first to find tailored jobs.</div>`;
+            return;
+        }
+        const role = document.getElementById('roleSelector').value;
+        const lc   = document.getElementById('linkContainer');
+        lc.style.display = 'block';
+        lc.innerHTML = `<div class="ai-loading"><div class="spin"></div>Finding ${role} opportunities…</div>`;
+        try {
+            const res  = await fetch(`${API_BASE}/suggest-jobs?role=${encodeURIComponent(role)}&t=${Date.now()}`);
+            const data = await res.json();
+            lc.innerHTML = '';
+            const jobs = data.jobs && data.jobs.length ? data.jobs
+                : [{ title: 'Browse All Jobs', company: 'Job Portal', link: data.searchUrl || '#' }];
+            jobs.forEach((j, i) => {
+                const d = document.createElement('div');
+                d.className = 'job-row'; d.style.animationDelay = (i * 0.06) + 's';
+                d.innerHTML = `<div><div class="job-title">${j.title}</div><div class="job-co">🏢 ${j.company}</div></div>
+                               <a href="${j.link}" target="_blank" class="apply-link">Apply →</a>`;
+                lc.appendChild(d);
+            });
+        } catch {
+            document.getElementById('linkContainer').innerHTML =
+                `<div class="warn">❌&nbsp; Could not fetch jobs. Try again.</div>`;
+        }
+    }
+
+    function getPeopleSuggestions() {
+        if (!isResumeUploaded) {
+            document.getElementById('aiOutput').innerHTML =
+                `<div class="warn">⚠️&nbsp; Parse your resume first to unlock networking.</div>`;
+            return;
+        }
+        const role = document.getElementById('roleSelector').value;
+        const url  = `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(role)}`;
+        const lc   = document.getElementById('linkContainer');
+        lc.style.display = 'block';
+        lc.innerHTML = `<div class="network-row">
+            <span>Connect with <strong>${role}</strong> industry experts on LinkedIn</span>
+            <a href="${url}" target="_blank" class="net-link">Connect →</a>
+        </div>`;
+    }
+</script>
+</body>
+</html>

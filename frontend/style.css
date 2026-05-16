@@ -1,0 +1,36 @@
+/* General Card and Gauge Styles */
+:root {
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --primary: #0969da;
+    --green: #1a7f37;
+    --orange: #cf222e;
+    --text-main: #1f2328;
+    --border: #d0d7de;
+}
+
+/* THE REPORT CARDS - These are the styles you were missing */
+.report-card {
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 15px;
+    line-height: 1.8;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+}
+
+.report-high { border-left: 6px solid var(--green); background: #f3faf5; }
+.report-mid { border-left: 6px solid #d4a017; background: #fffdf5; }
+.report-low { border-left: 6px solid var(--orange); background: #fff5f5; }
+
+.point-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-right: 8px;
+    font-weight: bold;
+}
+
+.highlight-text { color: var(--primary); font-weight: 700; }
